@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMOI - Sistem Manajemen Operasional Internal</title>
+    <!-- Ikon Tab Browser (Favicon) -->
+    <link rel="icon" type="image/png" href="/logo-simoi.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- HALAMAN LOGIN MODERN BLUE SPHERE -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <!-- Dekorasi Lengkungan & Bola 3D Biru -->
+            <div class="blue-curve-bg" aria-hidden="true"></div>
+            <div class="sphere sphere-bottom-left" aria-hidden="true"></div>
+            <div class="sphere sphere-center-bottom" aria-hidden="true"></div>
+            <div class="sphere sphere-bottom-right" aria-hidden="true"></div>
+
+            <!-- Sisi Kiri: Logo, Welcome & Deskripsi SIMOI -->
+            <div class="login-side-info">
+                <div class="brand-logo-container">
+                    <img src="/logo-simoi.png" alt="Logo SIMOI" class="brand-logo-img">
+                    <span class="brand-pill-name">SIMOI</span>
+                </div>
+
+                <h1 class="welcome-title">WELCOME</h1>
+                <h2 class="welcome-subtitle">SISTEM MANAJEMEN OPERASIONAL INTERNAL</h2>
+                <p class="welcome-desc">
+                    Platform operasional terpadu untuk mengelola administrasi SDM &amp; penggajian, pengarsipan dokumen digital, kontrol stok gudang, serta penagihan invoice dalam satu kendali terpusat.
+                </p>
+
+                <div class="login-meta" id="loginHealthInfo">Memeriksa koneksi server...</div>
+            </div>
+
+            <!-- Sisi Kanan: Form Sign In -->
+            <div class="login-side-form">
+                <div class="login-form-header">
+                    <h3>Sign in</h3>
+                    <p>Masuk menggunakan akun internal perusahaan Anda.</p>
+                </div>
+
+                <form id="loginForm" class="login-form">
+                    <div class="input-box">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
+                            </svg>
+                        </span>
+                        <input type="email" id="loginEmail" placeholder="Email Perusahaan" autocomplete="username" required>
+                    </div>
+
+                    <div class="input-box">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                            </svg>
+                        </span>
+                        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+                        <button type="button" id="togglePasswordBtn" class="toggle-pass-btn" aria-label="Tampilkan atau sembunyikan password">SHOW</button>
+                    </div>
+
+                    <div class="form-options-row">
+                        <label class="remember-label">
+                            <input type="checkbox" id="rememberMeCheck" checked>
+                            <span>Ingat sesi saya</span>
+                        </label>
+                        <span id="capsWarning" class="caps-warning hidden">Caps Lock aktif</span>
+                    </div>
+
+                    <button type="submit" id="loginSubmitBtn" class="submit-login-btn">Sign in</button>
+                </form>
+
+                <p id="loginError" class="error-msg" role="alert"></p>
+
+                <div class="login-footer-note">
+                    Kendala akun atau lupa kata sandi? <span>Hubungi Administrator IT SIMOI</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLIKASI UTAMA SIMOI -->
+    <div id="appShell" class="app-shell hidden">
+        <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+        <aside id="sidebar" class="sidebar">
+            <div class="brand">
+                <div class="sidebar-brand-row">
+                    <img src="/logo-simoi.png" alt="Logo SIMOI" class="sidebar-logo-img">
+                    <div class="sidebar-brand-text">
+                        <h2>SIMOI</h2>
+                        <p>Operasional Internal</p>
+                    </div>
+                    <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Buka atau tutup sidebar" title="Tutup / Buka Sidebar">
+                        <span id="sidebarToggleIcon">☰</span>
+                    </button>
+                </div>
+            </div>
+            <div id="userInfo" class="user-info"></div>
+            <nav>
+                <button class="nav-btn active" data-tab="dashboard" title="Dashboard">
+                    <span class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="hris" title="HRIS & Slip Gaji">
+                    <span class="nav-label">HRIS &amp; Slip Gaji</span>
+                </button>
+                <button class="nav-btn" data-tab="archive" title="Pengarsipan Dokumen">
+                    <span class="nav-label">Pengarsipan Dokumen</span>
+                </button>
+                <button class="nav-btn" data-tab="inventory" title="Stok Barang">
+                    <span class="nav-label">Stok Barang</span>
+                </button>
+                <button class="nav-btn" data-tab="invoices" title="Invoicing Customer">
+                    <span class="nav-label">Invoicing Customer</span>
+                </button>
+                <button class="nav-btn hidden" data-tab="logs" title="System Logs / Audit Trail">
+                    <span class="nav-label">System Logs</span>
+                </button>
+            </nav>
+            <button id="logoutBtn" class="logout-btn" title="Keluar (Logout)">
+                <span class="nav-label">Keluar (Logout)</span>
+            </button>
+            <div class="system-status" id="systemStatus" title="Status Sistem">Status Sistem: Mengecek...</div>
+        </aside>
+
+        <main class="content">
+            <div class="topbar-mobile">
+                <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka menu navigasi">
+                    <span>☰</span>
+                    <span>Menu SIMOI</span>
+                </button>
+                <span class="topbar-brand-badge">SIMOI</span>
+            </div>
+
+            <!-- TAB DASHBOARD -->
+            <section id="dashboard" class="tab-content active">
+                <div class="dashboard-header">
+                    <h1 id="dashboardTitle">Dashboard Operasional</h1>
+                    <p id="dashboardSubtitle" class="dashboard-subtitle">
+                        Ringkasan data kepegawaian, penggajian, arsip dokumen, logistik, dan penagihan internal.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card" id="cardEmployees">
+                        <h3>Karyawan Aktif</h3>
+                        <p id="statEmployees">0</p>
+                        <span id="metaEmployees" class="card-meta">Memuat data kepegawaian...</span>
+                    </div>
+                    <div class="card" id="cardDocs">
+                        <h3>Total Arsip</h3>
+                        <p id="statDocs">0</p>
+                        <span id="metaDocs" class="card-meta">Memuat repositori dokumen...</span>
+                    </div>
+                    <div class="card" id="cardLowStock">
+                        <h3>Stok Menipis</h3>
+                        <p id="statLowStock" class="danger">0</p>
+                        <span id="metaLowStock" class="card-meta">Memantau batas minimum stok...</span>
+                    </div>
+                    <div class="card" id="cardUnpaid">
+                        <h3>Invoice Belum Lunas</h3>
+                        <p id="statUnpaid" class="warning">0</p>
+                        <span id="metaUnpaid" class="card-meta">Memantau status pembayaran...</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid-2">
+                    <div class="panel" id="panelHrSummary">
+                        <h3>Ringkasan HRIS &amp; Slip Gaji</h3>
+                        <p id="hrSummaryText" class="summary-lead">
+                            Pantau keaktifan karyawan, total gaji pokok terdaftar, serta status pembuatan dan pengiriman slip gaji bulanan.
+                        </p>
+                        <div class="summary-stats-row">
+                            <div class="mini-metric">
+                                <span>Total Gaji Pokok</span>
+                                <strong id="sumBaseSalary">Rp 0</strong>
+                            </div>
+                            <div class="mini-metric">
+                                <span>Slip Gaji Tercatat</span>
+                                <strong id="sumPayslipCount">0</strong>
+                            </div>
+                            <div class="mini-metric">
+                                <span>Slip Terkirim Email</span>
+                                <strong id="sumPayslipSent">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" id="panelFinanceArchiveSummary">
+                        <h3>Ringkasan Arsip &amp; Tagihan Customer</h3>
+                        <p id="financeSummaryText" class="summary-lead">
+                            Seluruh dokumen resmi perusahaan dan tagihan pelanggan tersinkronisasi secara real-time dengan modul operasional.
+                        </p>
+                        <div class="summary-stats-row">
+                            <div class="mini-metric">
+                                <span>Piutang Belum Lunas</span>
+                                <strong id="sumUnpaidAmount">Rp 0</strong>
+                            </div>
+                            <div class="mini-metric">
+                                <span>Invoice Terbayar</span>
+                                <strong id="sumPaidCount">0</strong>
+                            </div>
+                            <div class="mini-metric">
+                                <span>Arsip Terakhir</span>
+                                <strong id="sumLatestDoc">-</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="panelRecentActivity">
+                    <h3>Dokumen Arsip &amp; Tagihan Terbaru</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Jenis Data</th>
+                                    <th>Keterangan / Referensi</th>
+                                    <th>Kategori / Jatuh Tempo</th>
+                                    <th>Status / Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardOverviewTable">
+                                <tr>
+                                    <td colspan="4" class="empty-cell">Memuat ringkasan data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB HRIS & SLIP GAJI -->
+            <section id="hris" class="tab-content">
+                <h1>HRIS & Pengiriman Slip Gaji</h1>
+                <div class="panel">
+                    <h3>Generate Slip Gaji Karyawan (PDF)</h3>
+                    <form id="payslipForm" class="form-grid">
+                        <select id="empSelect" required>
+                            <option value="">-- Pilih Karyawan --</option>
+                        </select>
+                        <input type="month" id="payPeriod" required>
+                        <input type="number" id="payDeductions" placeholder="Potongan (Rp)" value="0" min="0">
+                        <button type="submit">Buat Slip Gaji</button>
+                    </form>
+                    <p id="payslipMsg" class="msg"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Daftar Slip Gaji & Pengiriman Email</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Periode</th>
+                                    <th>Karyawan</th>
+                                    <th>Email</th>
+                                    <th>Total Diterima</th>
+                                    <th>Status Kirim</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payslipTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Daftar Karyawan Aktif</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NIK</th>
+                                    <th>Nama</th>
+                                    <th>Departemen</th>
+                                    <th>Jabatan</th>
+                                    <th>Gaji Pokok</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB PENGARSIPAN DOKUMEN -->
+            <section id="archive" class="tab-content">
+                <h1>Pengarsipan Dokumen</h1>
+                <div class="panel">
+                    <h3>Unggah Dokumen Baru</h3>
+                    <form id="archiveForm" class="form-grid">
+                        <input type="text" id="docTitle" placeholder="Judul Dokumen" required>
+                        <select id="docCategory">
+                            <option value="Legalitas">Legalitas</option>
+                            <option value="HR & Kontrak">HR & Kontrak</option>
+                            <option value="Keuangan">Keuangan</option>
+                            <option value="SOP & Operasional">SOP & Operasional</option>
+                        </select>
+                        <input type="file" id="docFile" required>
+                        <button type="submit">Upload Dokumen</button>
+                    </form>
+                    <p id="archiveMsg" class="msg"></p>
+                </div>
+                <div class="panel">
+                    <h3>Daftar Arsip</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Judul</th>
+                                    <th>Kategori</th>
+                                    <th>Nama File</th>
+                                    <th>Tanggal Unggah</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archiveTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB STOK BARANG -->
+            <section id="inventory" class="tab-content">
+                <h1>Manajemen Stok Barang</h1>
+                <div class="panel">
+                    <h3>Tambah Master Barang</h3>
+                    <form id="itemForm" class="form-grid">
+                        <input type="text" id="itemSku" placeholder="Kode SKU" required>
+                        <input type="text" id="itemName" placeholder="Nama Barang" required>
+                        <input type="text" id="itemUnit" placeholder="Satuan (pcs/box)" value="pcs">
+                        <input type="number" id="itemStock" placeholder="Stok Awal" value="0" min="0">
+                        <input type="number" id="itemMinStock" placeholder="Batas Minimum" value="5" min="0">
+                        <button type="submit">Simpan Barang</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Catat Stok Masuk / Keluar</h3>
+                    <form id="movementForm" class="form-grid">
+                        <select id="movItemSelect" required>
+                            <option value="">-- Pilih Barang --</option>
+                        </select>
+                        <select id="movType">
+                            <option value="IN">Stok Masuk (IN)</option>
+                            <option value="OUT">Stok Keluar (OUT)</option>
+                        </select>
+                        <input type="number" id="movQty" placeholder="Jumlah" min="1" required>
+                        <input type="text" id="movNotes" placeholder="Catatan / No. Surat Jalan">
+                        <button type="submit">Simpan Mutasi</button>
+                    </form>
+                    <p id="movMsg" class="msg"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Daftar Stok Barang</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Nama Barang</th>
+                                    <th>Stok</th>
+                                    <th>Min. Stok</th>
+                                    <th>Aksi Cepat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Riwayat Pergerakan Stok</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>SKU</th>
+                                    <th>Nama Barang</th>
+                                    <th>Jenis</th>
+                                    <th>Jumlah</th>
+                                    <th>Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB INVOICING CUSTOMER -->
+            <section id="invoices" class="tab-content">
+                <h1>Invoicing Customer</h1>
+                <div class="panel">
+                    <h3>Buat Invoice Baru</h3>
+                    <form id="invoiceForm" class="form-grid">
+                        <input type="text" id="invCustomer" placeholder="Nama Customer / Perusahaan" required>
+                        <input type="email" id="invEmail" placeholder="Email Customer">
+                        <input type="date" id="invIssue" required>
+                        <input type="date" id="invDue" required>
+                        <input type="number" id="invAmount" placeholder="Total Tagihan (Rp)" required min="1">
+                        <button type="submit">Terbitkan Invoice</button>
+                    </form>
+                </div>
+                <div class="panel">
+                    <h3>Daftar Invoice</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No. Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Jatuh Tempo</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB SYSTEM LOGS / AUDIT TRAIL (SUPERADMIN) -->
+            <section id="logs" class="tab-content">
+                <div class="dashboard-header">
+                    <h1>System Logs &amp; Audit Trail</h1>
+                    <p class="dashboard-subtitle">
+                        Jejak aktivitas sistem, autentikasi, perubahan data operasional, dan catatan error dari tabel <strong>system_logs</strong>.
+                    </p>
+                </div>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3>Total Log Dimuat</h3>
+                        <p id="statLogsTotal">0</p>
+                        <span id="metaLogsTotal" class="card-meta">Menunggu data audit trail...</span>
+                    </div>
+                    <div class="card">
+                        <h3>Log INFO</h3>
+                        <p id="statLogsInfo">0</p>
+                        <span class="card-meta">Aktivitas &amp; proses normal</span>
+                    </div>
+                    <div class="card">
+                        <h3>Log WARN</h3>
+                        <p id="statLogsWarn" class="warning">0</p>
+                        <span class="card-meta">Peringatan / penolakan akses</span>
+                    </div>
+                    <div class="card">
+                        <h3>Log ERROR</h3>
+                        <p id="statLogsError" class="danger">0</p>
+                        <span class="card-meta">Kesalahan sistem / exception</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Filter &amp; Ekspor Audit Trail</h3>
+                    <div class="form-grid">
+                        <input type="text" id="logSearchInput" placeholder="Cari aksi, detail, atau user...">
+                        <select id="logLevelFilter">
+                            <option value="ALL">Semua Level</option>
+                            <option value="INFO">INFO</option>
+                            <option value="WARN">WARN</option>
+                            <option value="ERROR">ERROR</option>
+                        </select>
+                        <select id="logModuleFilter">
+                            <option value="ALL">Semua Modul</option>
+                        </select>
+                        <button type="button" id="refreshLogsBtn" class="btn-sm">Muat Ulang</button>
+                        <button type="button" id="exportLogsCsvBtn" class="btn-sm btn-paid">Ekspor CSV</button>
+                    </div>
+                    <p id="logsMsg" class="msg"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Daftar Catatan Log Sistem</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Level</th>
+                                    <th>Modul</th>
+                                    <th>Aksi</th>
+                                    <th>User</th>
+                                    <th>Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTable">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">Belum ada data log yang dimuat.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
