@@ -7,16 +7,28 @@ import { writeLog } from '../utils/logger.js';
 
 const router = express.Router();
 
+const getJwtSecret = () => {
+    if (process.env.JWT_SECRET) {
+        return process.env.JWT_SECRET;
+    }
+    if (process.env.NODE_ENV !== 'production') {
+        return 'simoi_dev_secret_key_change_in_production';
+    }
+    throw new Error('JWT_SECRET environment variable is not configured.');
+};
+
 // Login pengguna SIMOI
 router.post('/login', async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
         if (!email || !password) {
             return res.status(400).json({ error: 'Email dan password wajib diisi.' });
         }
 
         const [[user]] = await pool.query(
-            'SELECT id, name, email, password, role, is_active FROM users WHERE email = ?',
+            'SELECT id, name, email, password, role, is_active FROM users WHERE LOWER(email) = ? LIMIT 1',
             [email]
         );
 
@@ -37,14 +49,15 @@ router.post('/login', async (req, res, next) => {
                 level: 'WARN',
                 module: 'AUTH',
                 action: 'LOGIN_WRONG_PASSWORD',
-                details: `Password salah untuk user ID ${user.id} (${email})`
+                details: `Password salah untuk user ID ${user.id} (${user.email})`
             });
             return res.status(401).json({ error: 'Email atau password salah.' });
         }
 
+        const jwtSecret = getJwtSecret();
         const token = jwt.sign(
             { id: user.id, name: user.name, email: user.email, role: user.role },
-            process.env.JWT_SECRET,
+            jwtSecret,
             { expiresIn: '12h' }
         );
 
